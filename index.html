@@ -73,7 +73,7 @@
       position: absolute;
       pointer-events: none;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       animation: floatUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       z-index: 30;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -102,19 +102,16 @@
           <div class="truncate">
             <div class="flex items-center gap-1.5">
               <h1 class="text-[16px] font-bold tracking-tight text-[#f4f1f8]">SatForge</h1>
-              <span class="px-1.5 py-0.5 rounded-md bg-[#f2a9c8]/15 text-[#f2a9c8] text-[10px] font-bold">MVP</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-[#f2a9c8]/15 text-[#f2a9c8] text-[10px] font-bold">LVL <span id="headerLevel">1</span></span>
             </div>
             <div class="flex items-center gap-1.5 mt-0.5">
               <span class="w-2 h-2 rounded-full bg-[#4ade80]"></span>
-              <span class="text-[11px] text-[#b6aec4] truncate">Mini App • Tryb testowy</span>
+              <span class="text-[11px] text-[#b6aec4] truncate">Sats tylko z reklam • RP za grę</span>
             </div>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <div id="boostBadge" class="hidden px-2 py-1 rounded-lg bg-[#c96294]/25 border border-[#f2a9c8]/45 text-[#f2a9c8] text-[11px] font-semibold">
-            BOOST <span id="boostTimer">60m</span>
-          </div>
           <button id="soundToggleBtn" type="button" onclick="toggleSound()" title="Dźwięk (M)" class="px-2.5 py-1.5 rounded-xl bg-[#363242] border border-[#4d475d] text-[11px] font-semibold text-[#f4f1f8] hover:border-[#f2a9c8]/50 transition">
             🔊 Audio
           </button>
@@ -126,35 +123,28 @@
 
       <div class="mt-3 grid grid-cols-2 gap-2 bg-[#363242]/90 border border-[#4d475d] rounded-2xl px-3.5 py-2.5">
         <div>
-          <div class="text-[10px] uppercase tracking-wider text-[#b6aec4] font-medium">Saldo Satoshi</div>
+          <div class="text-[10px] uppercase tracking-wider text-[#b6aec4] font-medium">Saldo Satoshi (reklamy)</div>
           <div class="text-[22px] font-extrabold text-[#4ade80] leading-tight">
             <span id="balanceDisplay">0.00</span>
             <span class="text-[12px] font-semibold text-[#34d399]/85">sats</span>
           </div>
         </div>
         <div class="text-right">
-          <div class="text-[10px] uppercase tracking-wider text-[#b6aec4] font-medium">Dochód pasywny</div>
-          <div class="text-[14px] font-bold text-[#f2a9c8] leading-tight">+<span id="rateHourDisplay">0.00</span>/h</div>
-          <div class="text-[11px] text-[#b6aec4]">+<span id="rateSecDisplay">0.0000</span> sats/s</div>
+          <div class="text-[10px] uppercase tracking-wider text-[#b6aec4] font-medium">Punkty Kuźni (ranking)</div>
+          <div class="text-[18px] font-extrabold text-[#f2a9c8] leading-tight">
+            <span id="rpDisplay">0</span> <span class="text-[11px] font-semibold">RP</span>
+          </div>
+          <div class="text-[11px] text-[#b6aec4]">Moc klikania: <strong id="tapPowerHeader" class="text-[#f4f1f8]">10</strong></div>
         </div>
       </div>
     </header>
 
     <main class="flex-1 overflow-y-auto scroll-area px-4 py-3.5 pb-28 space-y-3.5">
-      <div id="offlineBanner" class="hidden bg-gradient-to-r from-[#4ade80]/15 via-[#363242] to-[#f2a9c8]/15 border border-[#4ade80]/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="text-[12px]">
-          <span class="font-bold text-[#4ade80]">Witaj ponownie!</span>
-          <span class="text-[#f4f1f8]"> Kopalnia wypracowała offline </span>
-          <span id="offlineEarnedText" class="font-bold text-[#f2a9c8]">+0.00 sats</span>.
-        </div>
-        <button type="button" onclick="dismissOfflineBanner()" class="text-[11px] px-2 py-1 rounded-lg bg-[#25232c]/70 text-[#b6aec4] hover:text-white">OK</button>
-      </div>
-
       <section id="tab-mine" class="space-y-3.5">
         <div class="bg-[#363242] border border-[#4d475d] rounded-3xl p-4 flex flex-col items-center relative">
           <div class="w-full flex items-center justify-between text-[11px] text-[#b6aec4] mb-2">
-            <span>Kliknij kowadło lub naciśnij <strong class="text-[#f4f1f8]">Spację</strong></span>
-            <span class="text-[#f2a9c8] font-semibold">+<span id="tapValueDisplay">0.000</span> / klik</span>
+            <span>Kliknij kowadło lub <strong class="text-[#f4f1f8]">Spacja</strong></span>
+            <span class="text-[#f2a9c8] font-semibold">+<span id="tapXpGainDisplay">10</span> XP / klik</span>
           </div>
 
           <button id="mineCoreBtn" type="button" class="core-btn relative w-52 h-52 rounded-full flex items-center justify-center transition-transform duration-100 focus:outline-none">
@@ -164,7 +154,18 @@
             </div>
           </button>
 
+          <!-- Pasek Levelu i XP -->
           <div class="w-full mt-4 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-[#f2a9c8] font-semibold">🏆 Poziom <span id="levelText">1</span></span>
+                <span class="font-semibold text-[#f4f1f8]"><span id="xpText">0</span> / <span id="xpNextText">100</span> XP</span>
+              </div>
+              <div class="w-full h-2.5 bg-[#25232c] rounded-full overflow-hidden border border-[#4d475d]">
+                <div id="xpBar" class="h-full rounded-full bg-gradient-to-r from-[#c96294] to-[#f2a9c8] transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
             <div>
               <div class="flex justify-between text-[11px] mb-1">
                 <span class="text-[#b6aec4] font-medium">⚡ Energia rdzenia (+1 / 2s)</span>
@@ -189,16 +190,16 @@
 
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-[#363242] border border-[#4d475d] rounded-2xl p-2.5 text-center">
-            <div class="text-[10px] text-[#b6aec4]">Moc hashrate</div>
-            <div class="text-[14px] font-bold text-[#f4f1f8] mt-0.5"><span id="hashrateDisplay">0.00</span> TH/s</div>
+            <div class="text-[10px] text-[#b6aec4]">Moc klikania</div>
+            <div class="text-[14px] font-bold text-[#f4f1f8] mt-0.5"><span id="tapPowerDisplay">10</span> PWR</div>
           </div>
           <div class="bg-[#363242] border border-[#4d475d] rounded-2xl p-2.5 text-center">
-            <div class="text-[10px] text-[#b6aec4]">Boost reklam</div>
-            <div id="multiplierDisplay" class="text-[14px] font-bold text-[#f2a9c8] mt-0.5">OFF</div>
+            <div class="text-[10px] text-[#b6aec4]">Uderzenia</div>
+            <div id="tapsDisplay" class="text-[14px] font-bold text-[#f2a9c8] mt-0.5">0</div>
           </div>
           <div class="bg-[#363242] border border-[#4d475d] rounded-2xl p-2.5 text-center">
-            <div class="text-[10px] text-[#b6aec4]">Pula dnia</div>
-            <div class="text-[14px] font-bold text-[#4ade80] mt-0.5">45%</div>
+            <div class="text-[10px] text-[#b6aec4]">Sats / klik</div>
+            <div class="text-[14px] font-bold text-[#4ade80] mt-0.5">0.00</div>
           </div>
         </div>
 
@@ -213,8 +214,8 @@
 
       <section id="tab-upgrades" class="hidden space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-[15px] font-bold text-[#f4f1f8]">Stanowiska i karty (Tycoon)</h2>
-          <span class="text-[11px] text-[#b6aec4]">Skalowanie x1.45</span>
+          <h2 class="text-[15px] font-bold text-[#f4f1f8]">Ulepszenia za punkty RP</h2>
+          <span class="text-[11px] text-[#f2a9c8] font-semibold">Masz: <span id="upgradesRp">0</span> RP</span>
         </div>
         <div id="upgradesContainer" class="space-y-2.5"></div>
       </section>
@@ -222,40 +223,27 @@
       <section id="tab-ads" class="hidden space-y-3.5">
         <div class="bg-gradient-to-br from-[#3e344b] to-[#363242] border border-[#f2a9c8]/40 rounded-3xl p-4 soft-pink-glow">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-[#f2a9c8]">Podział przychodów z reklam</span>
-            <span class="px-2 py-0.5 rounded-full bg-[#4ade80]/15 text-[#4ade80] text-[11px] font-bold">45% dla graczy</span>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-[#f2a9c8]">Źródło Satoshi</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#4ade80]/15 text-[#4ade80] text-[11px] font-bold">Tylko reklamy</span>
           </div>
           <h2 class="text-[16px] font-bold text-[#f4f1f8]">Reklamy z nagrodą (Rewarded)</h2>
           <p class="text-[12px] text-[#b6aec4] mt-1 leading-relaxed">
-            Każda obejrzana reklama daje +0.20 sats i aktywuje boost pasywny na 1 godzinę.
+            Klikanie buduje level, XP i ranking RP. Saldo Satoshi rośnie wyłącznie po obejrzeniu reklamy.
           </p>
-
-          <div class="mt-3 bg-[#25232c]/80 border border-[#4d475d] rounded-2xl p-3">
-            <div class="flex justify-between text-[11px] mb-1.5">
-              <span class="text-[#b6aec4]">Dzienna pula graczy</span>
-              <span class="font-bold text-[#4ade80]"><span id="poolClaimed">0.00</span> / <span id="poolTotal">500</span> sats</span>
-            </div>
-            <div class="w-full h-2 bg-[#363242] rounded-full overflow-hidden">
-              <div id="poolBar" class="h-full bg-gradient-to-r from-[#f2a9c8] to-[#4ade80] transition-all duration-300" style="width: 0%;"></div>
-            </div>
-          </div>
 
           <button id="watchAdBtn" type="button" onclick="triggerRewardedAd()" class="mt-3.5 w-full py-3 rounded-2xl font-bold text-[13px] text-[#1f1c26] bg-gradient-to-r from-[#f2a9c8] to-[#4ade80] hover:opacity-95 active:scale-[0.98] transition soft-green-glow">
             Obejrzyj reklamę (+0.20 sats • skrót R)
           </button>
         </div>
 
-        <div class="bg-[#363242] border border-[#4d475d] rounded-2xl p-3.5 space-y-2.5">
-          <div class="text-[12px] font-bold text-[#f4f1f8]">Statystyki reklamowe</div>
-          <div class="grid grid-cols-2 gap-2 text-[12px]">
-            <div class="bg-[#25232c] rounded-xl p-2.5 border border-[#4d475d]/70">
-              <div class="text-[10px] text-[#b6aec4]">Obejrzane dzisiaj</div>
-              <div id="adsWatchedCount" class="text-[16px] font-bold text-[#f2a9c8]">0</div>
-            </div>
-            <div class="bg-[#25232c] rounded-xl p-2.5 border border-[#4d475d]/70">
-              <div class="text-[10px] text-[#b6aec4]">Twój udział w puli</div>
-              <div id="userPoolShareSats" class="text-[16px] font-bold text-[#4ade80]">0.00 sats</div>
-            </div>
+        <div class="bg-[#363242] border border-[#4d475d] rounded-2xl p-3.5 grid grid-cols-2 gap-2 text-[12px]">
+          <div class="bg-[#25232c] rounded-xl p-2.5 border border-[#4d475d]/70">
+            <div class="text-[10px] text-[#b6aec4]">Obejrzane dzisiaj</div>
+            <div id="adsWatchedCount" class="text-[16px] font-bold text-[#f2a9c8]">0</div>
+          </div>
+          <div class="bg-[#25232c] rounded-xl p-2.5 border border-[#4d475d]/70">
+            <div class="text-[10px] text-[#b6aec4]">Łącznie z reklam</div>
+            <div id="adsTotalSats" class="text-[16px] font-bold text-[#4ade80]">0.00 sats</div>
           </div>
         </div>
       </section>
@@ -269,9 +257,7 @@
                 <span id="walletBalance">0.00</span> <span class="text-[13px] font-semibold text-[#34d399]">sats</span>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-xl bg-[#f2a9c8]/15 border border-[#f2a9c8]/35 text-[#f2a9c8] text-[11px] font-semibold">
-              Min. 100 sats
-            </span>
+            <span class="px-2.5 py-1 rounded-xl bg-[#f2a9c8]/15 border border-[#f2a9c8]/35 text-[#f2a9c8] text-[11px] font-semibold">Min. 100 sats</span>
           </div>
 
           <div>
@@ -326,7 +312,7 @@
       <div class="w-full max-w-xs bg-[#363242] border border-[#f2a9c8]/45 rounded-3xl p-6 text-center soft-pink-glow">
         <div class="text-3xl mb-2">📺</div>
         <h3 class="text-[16px] font-bold text-[#f4f1f8]">Symulacja reklamy wideo</h3>
-        <p class="text-[12px] text-[#b6aec4] mt-1">Zasilanie puli Ad-Share SatForge...</p>
+        <p class="text-[12px] text-[#b6aec4] mt-1">Naliczanie nagrody Satoshi...</p>
         <div id="adCountdown" class="mt-4 text-[32px] font-extrabold text-[#4ade80]">3</div>
         <div class="w-full h-2 bg-[#25232c] rounded-full overflow-hidden mt-3">
           <div id="adProgress" class="h-full bg-gradient-to-r from-[#f2a9c8] to-[#4ade80] transition-all duration-700" style="width: 0%;"></div>
@@ -338,40 +324,37 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'satforge_mvp_state_pl_v2';
+    const STORAGE_KEY = 'satforge_mvp_state_pl_v3';
     const TAB_ORDER = ['mine', 'upgrades', 'ads', 'wallet'];
 
-    const TAP_SAT_REWARD = 0.0;
     const AD_SAT_REWARD = 0.20;
-    const BOOST_DURATION_SEC = 3600;
-    const BOOST_RATE_PER_HOUR = 0.20;
-    const HEAT_PER_TAP = 0.5;
+    const HEAT_PER_TAP = 0.5; // 200 kliknięć = 100%
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
     const DEFAULT_STATE = {
       balance: 0.0,
+      adsEarnedTotal: 0.0,
+      adsWatchedToday: 0,
+      level: 1,
+      xp: 0,
+      rp: 0,
+      taps: 0,
       energy: 100,
       maxEnergy: 100,
       heat: 0,
-      boostSecondsLeft: 0,
-      soundEnabled: true,
-      selectedWallet: 'Wallet of Satoshi',
-      adsWatchedToday: 0,
-      poolClaimed: 0,
-      poolTotal: 500,
-      userPoolShare: 0,
       energyTick: 0,
       heatTick: 0,
-      lastSavedAt: Date.now(),
+      soundEnabled: true,
+      selectedWallet: 'Wallet of Satoshi',
       upgrades: [
-        { id: 'rig_fan', name: 'Wentylator Kuźni', icon: '🌀', level: 0, baseCost: 1, heatPerLevel: -5 },
-        { id: 'rig_asic', name: 'Moduł ASIC Lite', icon: '🖥️', level: 0, baseCost: 3, heatPerLevel: 5 },
-        { id: 'rig_solar', name: 'Mikro-Solar Dach', icon: '☀️', level: 0, baseCost: 5, heatPerLevel: -3 },
-        { id: 'rig_ln', name: 'Węzeł Lightning Core', icon: '⚡', level: 0, baseCost: 10, heatPerLevel: 4 }
+        { id: 'hammer', name: 'Młot Kuźniczy', icon: '🔨', level: 0, baseCost: 40, powerPerLevel: 5, heatPerLevel: 1 },
+        { id: 'bellows', name: 'Miech Powietrzny', icon: '💨', level: 0, baseCost: 70, powerPerLevel: 3, heatPerLevel: -3 },
+        { id: 'anvil', name: 'Kowadło Runiczne', icon: '⛓️', level: 0, baseCost: 130, powerPerLevel: 14, heatPerLevel: 2 },
+        { id: 'core', name: 'Rdzeń Plazmowy', icon: '🔥', level: 0, baseCost: 240, powerPerLevel: 28, heatPerLevel: 3 }
       ],
-      logs: ['Kuźnia SatForge gotowa do pracy.', 'Start od 0.00 sats — oglądaj reklamy, aby zasilać saldo.'],
+      logs: ['Kuźnia gotowa. Klikaj po XP/RP, a sats zbieraj z reklam.'],
       payouts: []
     };
 
@@ -396,57 +379,40 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
         const parsed = JSON.parse(raw);
-        const merged = {
+        return {
           ...cloneDefault(),
           ...parsed,
           upgrades: Array.isArray(parsed.upgrades) && parsed.upgrades.length ? parsed.upgrades : cloneDefault().upgrades,
           logs: Array.isArray(parsed.logs) ? parsed.logs.slice(0, 8) : cloneDefault().logs,
           payouts: Array.isArray(parsed.payouts) ? parsed.payouts.slice(0, 8) : cloneDefault().payouts
         };
-        const elapsedSec = Math.max(0, Math.min(4 * 3600, (Date.now() - (parsed.lastSavedAt || Date.now())) / 1000));
-        const ratePerSec = computePassiveRatePerSec(merged);
-        if (elapsedSec >= 10 && ratePerSec > 0) {
-          const offlineGain = elapsedSec * ratePerSec;
-          merged.balance += offlineGain;
-          merged.boostSecondsLeft = Math.max(0, (merged.boostSecondsLeft || 0) - elapsedSec);
-          showOfflineBanner(offlineGain);
-        }
-        return merged;
       } catch { return cloneDefault(); }
     }
 
     function saveState() {
-      state.lastSavedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function showOfflineBanner(amount) {
-      window.addEventListener('DOMContentLoaded', () => {
-        const banner = document.getElementById('offlineBanner');
-        const text = document.getElementById('offlineEarnedText');
-        if (banner && text) {
-          text.textContent = `+${amount.toFixed(2)} sats`;
-          banner.classList.remove('hidden');
-        }
-      });
+    function getXpForNextLevel(level) {
+      return Math.round(100 * Math.pow(1.35, level - 1));
     }
 
-    function dismissOfflineBanner() { document.getElementById('offlineBanner').classList.add('hidden'); }
+    function getTapPower() {
+      const upgradesPower = state.upgrades.reduce((sum, u) => sum + u.level * u.powerPerLevel, 0);
+      const levelBonus = (state.level - 1) * 2;
+      const base = 10 + levelBonus + upgradesPower;
+      return state.heat >= 90 ? Math.max(1, Math.round(base * 0.7)) : base;
+    }
+
+    function getUpgradeCost(u) {
+      return Math.max(10, Math.round(u.baseCost * Math.pow(1.45, u.level)));
+    }
 
     function pushLog(message) {
       const time = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
       state.logs.unshift(`[${time}] ${message}`);
       state.logs = state.logs.slice(0, 6);
     }
-
-    function computePassiveRatePerHour(s = state) {
-      if ((s.boostSecondsLeft || 0) <= 0) return 0;
-      const thermalPenalty = s.heat >= 90 ? 0.65 : 1;
-      return BOOST_RATE_PER_HOUR * thermalPenalty;
-    }
-
-    function computePassiveRatePerSec(s = state) { return computePassiveRatePerHour(s) / 3600; }
-    function getUpgradeCost(u) { return Math.max(1, Math.round(u.baseCost * Math.pow(1.45, u.level))); }
 
     function playTone(type = 'mine') {
       if (!state.soundEnabled) return;
@@ -462,8 +428,7 @@
           const osc1 = audioCtx.createOscillator();
           const osc2 = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc1.type = 'triangle';
-          osc2.type = 'sine';
+          osc1.type = 'triangle'; osc2.type = 'sine';
           osc1.frequency.setValueAtTime(540, now);
           osc1.frequency.exponentialRampToValueAtTime(175, now + 0.09);
           osc2.frequency.setValueAtTime(1180, now);
@@ -472,17 +437,27 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
           osc1.start(now); osc2.start(now); osc1.stop(now + 0.12); osc2.stop(now + 0.08);
+        } else if (type === 'levelup') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.06, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.24);
+          });
         } else if (type === 'reward') {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.09);
-          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          osc.frequency.setValueAtTime(783.99, now + 0.12);
           gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
           osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.32);
+          osc.start(now); osc.stop(now + 0.28);
         } else {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -499,8 +474,7 @@
     function toggleSound() {
       state.soundEnabled = !state.soundEnabled;
       playTone('tab');
-      saveState();
-      renderHeaderExtras();
+      saveState(); renderUI();
       showToast(state.soundEnabled ? 'Dźwięk włączony (M)' : 'Dźwięk wyciszony (M)');
     }
 
@@ -530,11 +504,29 @@
         showToast('Brak energii! Regeneracja +1 co 2 sekundy.', true);
         return;
       }
-      const heatFactor = state.heat >= 90 ? 0.65 : 1;
-      const gain = TAP_SAT_REWARD * heatFactor;
-      state.balance += gain;
+
+      const power = getTapPower();
       state.energy = Math.max(0, state.energy - 1);
       state.heat = Math.min(100, +(state.heat + HEAT_PER_TAP).toFixed(2));
+      state.taps += 1;
+      state.xp += power;
+      state.rp += power;
+
+      let leveledUp = false;
+      while (state.xp >= getXpForNextLevel(state.level)) {
+        state.xp -= getXpForNextLevel(state.level);
+        state.level += 1;
+        state.rp += state.level * 25;
+        leveledUp = true;
+      }
+
+      if (leveledUp) {
+        pushLog(`Awans na poziom ${state.level}! Moc klikania rośnie.`);
+        playTone('levelup');
+        showToast(`Nowy poziom: ${state.level}!`);
+      } else {
+        playTone('mine');
+      }
 
       const btn = document.getElementById('mineCoreBtn');
       btn.classList.remove('core-hit'); void btn.offsetWidth; btn.classList.add('core-hit');
@@ -542,27 +534,25 @@
       const rect = btn.getBoundingClientRect();
       const particle = document.createElement('div');
       particle.className = 'float-particle';
-      particle.textContent = gain > 0 ? `+${gain.toFixed(3)}` : '🔨';
-      particle.style.color = Math.random() > 0.45 ? '#4ade80' : '#f2a9c8';
+      particle.textContent = `+${power} XP`;
+      particle.style.color = leveledUp ? '#4ade80' : '#f2a9c8';
       particle.style.left = `${typeof clientX === 'number' ? clientX - rect.left : rect.width / 2}px`;
       particle.style.top = `${typeof clientY === 'number' ? clientY - rect.top : rect.height / 2}px`;
       btn.appendChild(particle);
       setTimeout(() => particle.remove(), 850);
 
-      playTone('mine');
-      renderUI();
-      saveState();
+      renderUI(); saveState();
     }
 
     function buyUpgrade(id) {
       const u = state.upgrades.find(item => item.id === id);
       if (!u) return;
       const cost = getUpgradeCost(u);
-      if (state.balance < cost) { showToast(`Brakuje ${(cost - state.balance).toFixed(2)} sats`, true); return; }
-      state.balance -= cost;
+      if (state.rp < cost) { showToast(`Brakuje ${cost - state.rp} RP`, true); return; }
+      state.rp -= cost;
       u.level += 1;
       state.heat = Math.max(0, Math.min(100, state.heat + u.heatPerLevel));
-      pushLog(`Ulepszono ${u.name} (Poz. ${u.level}).`);
+      pushLog(`Ulepszono ${u.name} (Poz. ${u.level}, +${u.powerPerLevel} PWR).`);
       playTone('reward');
       showToast(`Kupiono: ${u.name} — poz. ${u.level}`);
       renderUI(); saveState();
@@ -586,14 +576,13 @@
         } else {
           clearInterval(timer);
           modal.classList.add('hidden');
-          state.balance += AD_SAT_REWARD;
+          state.balance = +(state.balance + AD_SAT_REWARD).toFixed(2);
+          state.adsEarnedTotal = +(state.adsEarnedTotal + AD_SAT_REWARD).toFixed(2);
           state.adsWatchedToday += 1;
-          state.userPoolShare += AD_SAT_REWARD * 0.45;
-          state.poolClaimed = Math.min(state.poolTotal, +(state.poolClaimed + AD_SAT_REWARD).toFixed(2));
-          state.boostSecondsLeft = BOOST_DURATION_SEC;
-          pushLog(`Reklama zaliczona: +${AD_SAT_REWARD.toFixed(2)} sats i boost 1h.`);
+          state.rp += 30;
+          pushLog(`Reklama: +${AD_SAT_REWARD.toFixed(2)} sats i +30 RP.`);
           playTone('reward');
-          showToast(`+${AD_SAT_REWARD.toFixed(2)} sats za reklamę!`);
+          showToast(`+${AD_SAT_REWARD.toFixed(2)} sats z reklamy!`);
           renderUI(); saveState();
         }
       }, 800);
@@ -624,7 +613,7 @@
       if (state.balance < 100) { showToast('Minimalna wypłata Lightning to 100 sats.', true); return; }
       if (!addr || !addr.includes('@')) { showToast('Podaj poprawny adres Lightning (np. nick@zbd.gg).', true); return; }
       const amount = Math.floor(state.balance);
-      state.balance -= amount;
+      state.balance = +(state.balance - amount).toFixed(2);
       state.payouts.unshift({ wallet: state.selectedWallet, address: addr, amount, status: 'Wysłano (mock)', date: 'Teraz' });
       state.payouts = state.payouts.slice(0, 6);
       pushLog(`Wypłata mock: ${amount} sats -> ${state.selectedWallet}.`);
@@ -637,57 +626,47 @@
     function resetGameState() {
       localStorage.removeItem(STORAGE_KEY);
       state = cloneDefault();
-      pushLog('Zresetowano lokalny stan gry.');
-      renderUI(); showToast('Zresetowano zapis gry.');
-    }
-
-    function renderHeaderExtras() {
-      const btn = document.getElementById('soundToggleBtn');
-      btn.textContent = state.soundEnabled ? '🔊 Audio' : '🔇 Cisza';
-      btn.classList.toggle('text-[#4ade80]', state.soundEnabled);
-      btn.classList.toggle('text-[#b6aec4]', !state.soundEnabled);
+      renderUI();
+      showToast('Zresetowano zapis gry.');
     }
 
     function renderUI() {
-      const rateHr = computePassiveRatePerHour();
-      const rateSec = computePassiveRatePerSec();
-      const heatFactor = state.heat >= 90 ? 0.65 : 1;
-      const boostActive = state.boostSecondsLeft > 0;
+      const power = getTapPower();
+      const xpNeed = getXpForNextLevel(state.level);
+
+      document.getElementById('headerLevel').textContent = state.level;
+      document.getElementById('levelText').textContent = state.level;
+      document.getElementById('xpText').textContent = state.xp;
+      document.getElementById('xpNextText').textContent = xpNeed;
+      document.getElementById('xpBar').style.width = `${Math.min(100, (state.xp / xpNeed) * 100)}%`;
 
       document.getElementById('balanceDisplay').textContent = state.balance.toFixed(2);
       document.getElementById('walletBalance').textContent = state.balance.toFixed(2);
-      document.getElementById('rateHourDisplay').textContent = rateHr.toFixed(2);
-      document.getElementById('rateSecDisplay').textContent = rateSec.toFixed(4);
-      document.getElementById('tapValueDisplay').textContent = (TAP_SAT_REWARD * heatFactor).toFixed(3);
-      document.getElementById('multiplierDisplay').textContent = boostActive ? 'ON' : 'OFF';
-
-      const totalLevels = state.upgrades.reduce((acc, u) => acc + u.level, 0);
-      document.getElementById('hashrateDisplay').textContent = (totalLevels * 0.45).toFixed(2);
+      document.getElementById('rpDisplay').textContent = state.rp;
+      document.getElementById('upgradesRp').textContent = state.rp;
+      document.getElementById('tapPowerHeader').textContent = power;
+      document.getElementById('tapPowerDisplay').textContent = power;
+      document.getElementById('tapXpGainDisplay').textContent = power;
+      document.getElementById('tapsDisplay').textContent = state.taps;
 
       document.getElementById('energyText').textContent = Math.floor(state.energy);
       document.getElementById('energyBar').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
       document.getElementById('heatText').textContent = `${Math.round(state.heat)}%`;
       document.getElementById('heatBar').style.width = `${Math.min(100, state.heat)}%`;
 
-      const boostBadge = document.getElementById('boostBadge');
-      if (boostActive) {
-        boostBadge.classList.remove('hidden');
-        document.getElementById('boostTimer').textContent = `${Math.ceil(state.boostSecondsLeft / 60)}m`;
-      } else {
-        boostBadge.classList.add('hidden');
-      }
-
-      document.getElementById('poolClaimed').textContent = state.poolClaimed.toFixed(2);
-      document.getElementById('poolTotal').textContent = state.poolTotal;
-      document.getElementById('poolBar').style.width = `${Math.min(100, (state.poolClaimed / state.poolTotal) * 100)}%`;
       document.getElementById('adsWatchedCount').textContent = state.adsWatchedToday;
-      document.getElementById('userPoolShareSats').textContent = `${state.userPoolShare.toFixed(2)} sats`;
+      document.getElementById('adsTotalSats').textContent = `${state.adsEarnedTotal.toFixed(2)} sats`;
+
+      const soundBtn = document.getElementById('soundToggleBtn');
+      soundBtn.textContent = state.soundEnabled ? '🔊 Audio' : '🔇 Cisza';
+      soundBtn.classList.toggle('text-[#4ade80]', state.soundEnabled);
+      soundBtn.classList.toggle('text-[#b6aec4]', !state.soundEnabled);
 
       const upContainer = document.getElementById('upgradesContainer');
       upContainer.innerHTML = '';
       state.upgrades.forEach(u => {
         const cost = getUpgradeCost(u);
-        const affordable = state.balance >= cost;
+        const affordable = state.rp >= cost;
         const heatBadge = u.heatPerLevel < 0
           ? `<span class="text-[#4ade80]">${u.heatPerLevel}% ciepła</span>`
           : `<span class="text-[#f2a9c8]">+${u.heatPerLevel}% ciepła</span>`;
@@ -700,13 +679,14 @@
               <div class="text-[13px] font-bold text-[#f4f1f8] truncate">${u.name}</div>
               <div class="flex flex-wrap items-center gap-1.5 text-[10px] mt-0.5">
                 <span class="px-1.5 py-0.5 rounded bg-[#f2a9c8]/15 text-[#f2a9c8] font-semibold">Poz. ${u.level}</span>
+                <span class="text-[#4ade80] font-medium">+${u.powerPerLevel} PWR</span>
                 ${heatBadge}
               </div>
             </div>
           </div>
           <button type="button" onclick="buyUpgrade('${u.id}')" class="px-3 py-2 rounded-xl text-[11px] font-bold shrink-0 transition ${
             affordable ? 'bg-[#4ade80] text-[#1a2620] hover:bg-[#5ce58e] active:scale-95' : 'bg-[#25232c] text-[#847b94] border border-[#4d475d]'
-          }">${cost} sats</button>
+          }">${cost} RP</button>
         `;
         upContainer.appendChild(card);
       });
@@ -724,7 +704,6 @@
           `).join('')
         : '<div class="text-[11px] text-[#b6aec4]">Brak wypłat w historii.</div>';
 
-      renderHeaderExtras();
       renderWalletPresets();
     }
 
@@ -745,7 +724,6 @@
     });
 
     setInterval(() => {
-      state.balance += computePassiveRatePerSec();
       if (state.energy < state.maxEnergy) {
         state.energyTick = (state.energyTick || 0) + 1;
         if (state.energyTick >= 2) { state.energy = Math.min(state.maxEnergy, state.energy + 1); state.energyTick = 0; }
@@ -756,7 +734,6 @@
         if (state.heatTick >= 3) { state.heat = Math.max(0, +(state.heat - 1).toFixed(2)); state.heatTick = 0; }
       } else state.heatTick = 0;
 
-      if (state.boostSecondsLeft > 0) state.boostSecondsLeft -= 1;
       renderUI(); saveState();
     }, 1000);
 
