@@ -1,382 +1,194 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SatForge</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg-base: #25232c;
-      --bg-card: #2e2b37;
-      --bg-soft: #383444;
-      --text-main: #ece9f2;
-      --text-muted: #a9a2b8;
-      --accent-green: #4ade80;
-      --accent-mauve: #c49bbb;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 0%, #3a3447 0%, var(--bg-base) 65%);
-      color: var(--text-main);
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-    }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid rgba(196, 155, 187, 0.18);
-      border-radius: 18px;
-    }
-    .neon-green {
-      color: var(--accent-green);
-      text-shadow: 0 0 14px rgba(74, 222, 128, 0.3);
-    }
-    .core-wrap {
-      position: relative;
-      width: 248px;
-      height: 248px;
-      border-radius: 9999px;
-      cursor: pointer;
-      overflow: hidden;
-      border: 2px solid rgba(196, 155, 187, 0.45);
-      box-shadow: 0 0 28px rgba(74, 222, 128, 0.16), 0 18px 40px rgba(0, 0, 0, 0.55);
-      user-select: none;
-    }
-    .anvil-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 9999px;
-      user-select: none;
-      -webkit-user-drag: none;
-      filter: brightness(1);
-    }
-    @keyframes anvilFlash {
-      0% { filter: brightness(1) drop-shadow(0 0 14px rgba(74, 222, 128, 0.25)); }
-      35% { filter: brightness(1.32) drop-shadow(0 0 28px rgba(255, 159, 104, 0.85)); }
-      100% { filter: brightness(1) drop-shadow(0 0 14px rgba(74, 222, 128, 0.25)); }
-    }
-    .anvil-flash {
-      animation: anvilFlash 0.22s ease-out;
-    }
-    .hammer-wrap {
-      position: absolute;
-      top: 8px;
-      right: 12px;
-      width: 96px;
-      height: 96px;
-      pointer-events: none;
-      transform-origin: 86% 86%;
-      transform: rotate(26deg);
-    }
-    @keyframes hammerSwing {
-      0% { transform: rotate(26deg) translate(0, 0); }
-      45% { transform: rotate(-38deg) translate(-10px, 12px); }
-      100% { transform: rotate(26deg) translate(0, 0); }
-    }
-    .hammer-strike {
-      animation: hammerSwing 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #sparkCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .nav-btn {
-      flex: 1;
-      height: 54px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      background: transparent;
-      border: 1px solid transparent;
-      transition: 0.15s ease;
-    }
-    .nav-btn.active {
-      color: var(--text-main);
-      background: var(--bg-soft);
-      border-color: rgba(196, 155, 187, 0.35);
-    }
-  </style>
-</head>
-<body class="p-3 sm:p-5 flex justify-center">
-  <div class="w-full max-w-md flex flex-col gap-3 pb-24">
-    <header class="card p-3.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <img src="logo.jpeg" alt="SatForge" class="w-9 h-9 rounded-full object-cover border border-[#c49bbb]/40" />
-        <div>
-          <div class="font-bold text-sm leading-tight">SatForge</div>
-          <div class="text-[11px] text-[#a9a2b8]">Anvil Tycoon · Testnet</div>
-        </div>
-      </div>
-      <div class="text-right">
-        <div id="satBalance" class="font-mono font-bold text-sm neon-green">0.00000000 sat</div>
-        <div id="powerLabel" class="text-[11px] text-[#a9a2b8]">0 H/s</div>
-      </div>
-    </header>
+-- Wymagane rozszerzenie do UUID (w Supabase zwykle już włączone)
+create extension if not exists pgcrypto;
 
-    <main id="tab-mine" class="flex flex-col gap-3">
-      <section class="card p-4 flex flex-col items-center gap-4">
-        <div class="w-full flex justify-between text-xs text-[#a9a2b8]">
-          <span>Ore: <strong id="oreCount" class="text-[#ece9f2]">0</strong></span>
-          <span>Energy: <strong id="energyCount" class="text-[#ece9f2]">100</strong>/100 <span id="regenTimer" class="text-[#c49bbb]">(+1/10s)</span></span>
-        </div>
+-- 1. Gracze (tożsamość po Telegramie + dwa osobne salda)
+create table if not exists public.players (
+  telegram_id          bigint primary key,
+  username             text,
+  display_name         text,
+  language_code        text default 'pl',
 
-        <div id="forgeCore" class="core-wrap" aria-label="Forge Anvil">
-          <img id="anvilImg" src="logo.jpeg" alt="SatForge Anvil" class="anvil-img" />
-          <div id="forgeHammer" class="hammer-wrap" aria-hidden="true">
-            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]">
-              <rect x="52" y="44" width="42" height="11" rx="5" transform="rotate(-32 52 44)" fill="#383444" stroke="#c49bbb" stroke-width="2" />
-              <rect x="18" y="20" width="34" height="24" rx="5" transform="rotate(-32 18 20)" fill="#8d879c" stroke="#ece9f2" stroke-width="2" />
-              <rect x="27" y="25" width="16" height="14" rx="2" transform="rotate(-32 27 25)" fill="#4ade80" opacity="0.85" />
-            </svg>
-          </div>
-          <canvas id="sparkCanvas" width="248" height="248"></canvas>
-        </div>
+  -- Waluta wypłatowa (tylko z weryfikowanych źródeł / puli)
+  balance_sat          bigint not null default 0 check (balance_sat >= 0),
+  locked_sat           bigint not null default 0 check (locked_sat >= 0),
 
-        <div class="w-full grid grid-cols-2 gap-2">
-          <button id="btnWatchAd" class="py-3 px-3 rounded-xl font-semibold text-sm bg-[#4ade80] text-[#17211b] active:scale-[0.98] transition">
-            Watch Ad (+100 H/s)
-          </button>
-          <button id="btnRefill" class="py-3 px-3 rounded-xl font-semibold text-sm bg-[#383444] text-[#ece9f2] border border-[#c49bbb]/30 active:scale-[0.98] transition">
-            Ads Today: <span id="adsCount">0</span>/10
-          </button>
-        </div>
-      </section>
+  -- Stan rozgrywki / anty-cheat
+  forge_power          integer not null default 0 check (forge_power >= 0),
+  energy               integer not null default 100 check (energy >= 0),
+  max_energy           integer not null default 100 check (max_energy > 0),
+  heat                 numeric(5,2) not null default 18.00 check (heat >= 0 and heat <= 100),
+  boost_until          timestamptz,
+  last_tap_at          timestamptz,
+  is_flagged           boolean not null default false,
+  flag_reason          text,
 
-      <section class="card p-3.5 text-xs text-[#a9a2b8] flex justify-between">
-        <span>Rate: 100 H/s ≈ 0.20 sat / 24h</span>
-        <span id="autoStatus" class="text-[#c49bbb]">Auto-Forge: OFF</span>
-      </section>
-    </main>
+  created_at           timestamptz not null default now(),
+  updated_at           timestamptz not null default now()
+);
 
-    <main id="tab-shop" class="hidden flex-col gap-2.5">
-      <div class="card p-4 flex items-center justify-between">
-        <div>
-          <div class="font-semibold text-sm">Steel Anvil (30d boost)</div>
-          <div class="text-xs text-[#a9a2b8]">+250 H/s · Cosmetic/speed boost (no ROI promise)</div>
-        </div>
-        <button onclick="buyAnvil(250, '$1')" class="px-3.5 py-2 rounded-xl bg-[#383444] border border-[#c49bbb]/40 text-xs font-semibold">$1</button>
-      </div>
-      <div class="card p-4 flex items-center justify-between">
-        <div>
-          <div class="font-semibold text-sm">Plasma Forge (30d boost)</div>
-          <div class="text-xs text-[#a9a2b8]">+1,500 H/s · Cosmetic/speed boost (no ROI promise)</div>
-        </div>
-        <button onclick="buyAnvil(1500, '$5')" class="px-3.5 py-2 rounded-xl bg-[#383444] border border-[#c49bbb]/40 text-xs font-semibold">$5</button>
-      </div>
-    </main>
+create index if not exists idx_players_flagged on public.players (is_flagged);
 
-    <main id="tab-ads" class="hidden flex-col gap-2.5">
-      <div class="card p-4 flex flex-col gap-2 text-sm">
-        <div class="font-semibold">Rewarded Boosts</div>
-        <p class="text-xs text-[#a9a2b8]">Each ad adds +100 H/s for 24h (up to 10/day) and keeps Auto-Forge hammering every second.</p>
-        <button onclick="watchAd()" class="mt-1 py-3 rounded-xl bg-[#4ade80] text-[#17211b] font-semibold text-sm">Simulate Rewarded Ad</button>
-      </div>
-    </main>
+-- 2. Zdarzenia reklamowe (idempotencja + audyt)
+create table if not exists public.ad_events (
+  id                   uuid primary key default gen_random_uuid(),
+  provider             text not null,                  -- np. 'adsgram', 'mock'
+  external_event_id    text not null,                  -- klucz idempotencji z postbacku/sesji
+  telegram_id          bigint not null references public.players(telegram_id) on delete cascade,
 
-    <main id="tab-payout" class="hidden flex-col gap-2.5">
-      <div class="card p-4 flex flex-col gap-3">
-        <div class="flex justify-between text-sm">
-          <span class="font-semibold">Lightning Payout</span>
-          <span class="text-xs text-[#a9a2b8]">Min: 100.00 sat</span>
-        </div>
-        <input id="lnInvoice" type="text" placeholder="Lightning address or invoice (test)" class="w-full px-3 py-2.5 rounded-xl bg-[#25232c] border border-[#c49bbb]/30 text-sm outline-none" />
-        <button id="btnWithdraw" class="py-3 rounded-xl bg-[#383444] border border-[#c49bbb]/40 font-semibold text-sm">Request Payout</button>
-        <div id="payoutMsg" class="text-xs text-[#a9a2b8]"></div>
-        <button onclick="resetState()" class="text-xs text-[#c49bbb] underline self-start">Reset Test Data</button>
-      </div>
-    </main>
+  status               text not null default 'pending'
+                       check (status in ('pending', 'verified', 'rejected', 'reversed')),
+  reward_sat           bigint not null default 0 check (reward_sat >= 0),
+  power_boost          integer not null default 0 check (power_boost >= 0),
+  boost_duration_sec   integer not null default 86400 check (boost_duration_sec >= 0),
 
-    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md card p-1.5 flex gap-1.5">
-      <button class="nav-btn active" data-tab="mine" title="Forge">🔨</button>
-      <button class="nav-btn" data-tab="shop" title="Shop">🛒</button>
-      <button class="nav-btn" data-tab="ads" title="Ads">📺</button>
-      <button class="nav-btn" data-tab="payout" title="Payout">⚡</button>
-    </nav>
-  </div>
+  ip_hash              text,
+  user_agent_hash      text,
+  raw_payload          jsonb,
 
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+  created_at           timestamptz not null default now(),
+  verified_at          timestamptz,
 
-    const STORAGE_KEY = 'satforge_v4_state';
-    const defaultState = () => ({
-      sat: 0,
-      ore: 0,
-      energy: 100,
-      maxEnergy: 100,
-      power: 0,
-      adsToday: 0,
-      dayKey: new Date().toISOString().slice(0, 10),
-      regenSec: 10
-    });
+  constraint uq_ad_provider_event unique (provider, external_event_id)
+);
 
-    let state = loadState();
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (!raw) return defaultState();
-        const today = new Date().toISOString().slice(0, 10);
-        if (raw.dayKey !== today) { raw.adsToday = 0; raw.dayKey = today; }
-        return { ...defaultState(), ...raw };
-      } catch { return defaultState(); }
-    }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+create index if not exists idx_ad_events_player_created
+  on public.ad_events (telegram_id, created_at desc);
+create index if not exists idx_ad_events_status_created
+  on public.ad_events (status, created_at desc);
 
-    const forgeCore = document.getElementById('forgeCore');
-    const anvilImg = document.getElementById('anvilImg');
-    const forgeHammer = document.getElementById('forgeHammer');
-    const canvas = document.getElementById('sparkCanvas');
-    const ctx = canvas.getContext('2d');
-    let sparks = [];
+-- 3. Sezony i wyniki rankingowe (osobno od salda BTC)
+create table if not exists public.seasons (
+  id                   smallint primary key,
+  name                 text not null,
+  starts_at            timestamptz not null,
+  ends_at              timestamptz not null,
+  is_active            boolean not null default false,
+  check (ends_at > starts_at)
+);
 
-    function spawnSparks(x = 112, y = 92, count = 20) {
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 2 + Math.random() * 5.2;
-        sparks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.6,
-          life: 1,
-          color: i % 2 === 0 ? '#ff9f68' : '#4ade80'
-        });
-      }
-    }
+create table if not exists public.season_scores (
+  season_id            smallint not null references public.seasons(id) on delete cascade,
+  telegram_id          bigint not null references public.players(telegram_id) on delete cascade,
 
-    function triggerHit(count = 20) {
-      forgeHammer.classList.remove('hammer-strike');
-      anvilImg.classList.remove('anvil-flash');
-      void forgeHammer.offsetWidth;
-      forgeHammer.classList.add('hammer-strike');
-      anvilImg.classList.add('anvil-flash');
-      spawnSparks(112, 92, count);
-    }
+  score_rp             bigint not null default 0 check (score_rp >= 0),
+  upgrades_level_sum   integer not null default 0 check (upgrades_level_sum >= 0),
+  ads_verified_count   integer not null default 0 check (ads_verified_count >= 0),
+  league               text not null default 'bronze'
+                       check (league in ('bronze', 'silver', 'gold', 'forge')),
 
-    function animateSparks() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      sparks = sparks.filter(s => s.life > 0);
-      for (const s of sparks) {
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vy += 0.16;
-        s.life -= 0.04;
-        ctx.globalAlpha = Math.max(0, s.life);
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      requestAnimationFrame(animateSparks);
-    }
-    animateSparks();
+  updated_at           timestamptz not null default now(),
 
-    function render() {
-      document.getElementById('satBalance').textContent = `${state.sat.toFixed(8)} sat`;
-      document.getElementById('powerLabel').textContent = `${state.power} H/s`;
-      document.getElementById('oreCount').textContent = state.ore;
-      document.getElementById('energyCount').textContent = state.energy;
-      document.getElementById('regenTimer').textContent = `(+1/${state.regenSec}s)`;
-      document.getElementById('adsCount').textContent = state.adsToday;
-      const autoEl = document.getElementById('autoStatus');
-      autoEl.textContent = state.power > 0 ? 'Auto-Forge: ON' : 'Auto-Forge: OFF';
-      autoEl.className = state.power > 0 ? 'neon-green' : 'text-[#c49bbb]';
-    }
+  primary key (season_id, telegram_id)
+);
 
-    forgeCore.addEventListener('click', () => {
-      if (state.energy <= 0) {
-        document.getElementById('payoutMsg').textContent = '0 energy — watch an ad to keep forging.';
-        return;
-      }
-      state.energy -= 1;
-      state.ore += 1;
-      triggerHit(22);
-      saveState();
-      render();
-    });
+create index if not exists idx_season_scores_leaderboard
+  on public.season_scores (season_id, score_rp desc, updated_at asc);
 
-    function watchAd() {
-      if (state.adsToday >= 10) {
-        alert('Daily ad limit (10/10) reached.');
-        return;
-      }
-      state.adsToday += 1;
-      state.power += 100;
-      state.energy = Math.min(state.maxEnergy, state.energy + 30);
-      triggerHit(28);
-      saveState();
-      render();
-    }
+-- 4. Kolejka wypłat Lightning (ledger + statusy)
+create table if not exists public.payout_requests (
+  id                   uuid primary key default gen_random_uuid(),
+  telegram_id          bigint not null references public.players(telegram_id) on delete restrict,
 
-    function buyAnvil(addPower, priceLabel) {
-      state.power += addPower;
-      triggerHit(30);
-      saveState();
-      render();
-      alert(`Test unlock applied: ${priceLabel} (+${addPower} H/s).`);
-    }
+  amount_sat           bigint not null check (amount_sat > 0),
+  fee_reserve_sat      bigint not null default 0 check (fee_reserve_sat >= 0),
+  destination          text not null,                  -- Lightning address / LNURL / BOLT11
+  provider             text not null default 'lightning',
+  idempotency_key      text not null,
 
-    function resetState() {
-      state = defaultState();
-      saveState();
-      render();
-    }
+  status               text not null default 'pending'
+                       check (status in ('pending', 'processing', 'paid', 'failed', 'cancelled')),
+  payment_hash         text,
+  failure_reason       text,
 
-    document.getElementById('btnWatchAd').addEventListener('click', watchAd);
-    document.getElementById('btnWithdraw').addEventListener('click', () => {
-      const inv = document.getElementById('lnInvoice').value.trim();
-      const msg = document.getElementById('payoutMsg');
-      if (state.sat < 100) {
-        msg.textContent = `Need 100.00 sat minimum (current: ${state.sat.toFixed(4)} sat).`;
-        return;
-      }
-      if (!inv) {
-        msg.textContent = 'Enter a Lightning address or invoice first.';
-        return;
-      }
-      msg.textContent = `Test payout queued for ${inv}.`;
-    });
+  created_at           timestamptz not null default now(),
+  processed_at         timestamptz,
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-        ['mine', 'shop', 'ads', 'payout'].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-          document.getElementById(`tab-${t}`).classList.toggle('flex', t === tab);
-        });
-      });
-    });
+  constraint uq_payout_idempotency unique (telegram_id, idempotency_key)
+);
 
-    setInterval(() => {
-      if (state.energy < state.maxEnergy) {
-        state.regenSec -= 1;
-        if (state.regenSec <= 0) {
-          state.energy += 1;
-          state.regenSec = 10;
-        }
-      } else {
-        state.regenSec = 10;
-      }
+create index if not exists idx_payout_requests_status_created
+  on public.payout_requests (status, created_at asc);
+create index if not exists idx_payout_requests_player_created
+  on public.payout_requests (telegram_id, created_at desc);
 
-      if (state.power > 0) {
-        const satPerSec = (state.power / 100) * (0.20 / 86400);
-        state.sat += satPerSec;
-        triggerHit(12);
-      }
-      saveState();
-      render();
-    }, 1000);
+-- Automatyczne aktualizowanie updated_at
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
 
-    render();
-  </script>
-</body>
-</html>
+drop trigger if exists trg_players_updated_at on public.players;
+create trigger trg_players_updated_at
+before update on public.players
+for each row execute function public.set_updated_at();
+
+drop trigger if exists trg_season_scores_updated_at on public.season_scores;
+create trigger trg_season_scores_updated_at
+before update on public.season_scores
+for each row execute function public.set_updated_at();
+
+-- Bezpieczne zablokowanie salda pod wypłatę (do wołania z backendu / service_role)
+create or replace function public.request_lightning_payout(
+  p_telegram_id bigint,
+  p_amount_sat bigint,
+  p_fee_reserve_sat bigint,
+  p_destination text,
+  p_idempotency_key text
+)
+returns uuid
+language plpgsql
+security definer
+as $$
+declare
+  v_existing_id uuid;
+  v_new_id uuid;
+begin
+  select id into v_existing_id
+  from public.payout_requests
+  where telegram_id = p_telegram_id and idempotency_key = p_idempotency_key;
+
+  if v_existing_id is not null then
+    return v_existing_id;
+  end if;
+
+  update public.players
+  set
+    balance_sat = balance_sat - (p_amount_sat + p_fee_reserve_sat),
+    locked_sat  = locked_sat + (p_amount_sat + p_fee_reserve_sat)
+  where telegram_id = p_telegram_id
+    and is_flagged = false
+    and balance_sat >= (p_amount_sat + p_fee_reserve_sat);
+
+  if not found then
+    raise exception 'INSUFFICIENT_BALANCE_OR_FLAGGED';
+  end if;
+
+  insert into public.payout_requests (
+    telegram_id, amount_sat, fee_reserve_sat, destination, idempotency_key, status
+  )
+  values (
+    p_telegram_id, p_amount_sat, p_fee_reserve_sat, p_destination, p_idempotency_key, 'pending'
+  )
+  returning id into v_new_id;
+
+  return v_new_id;
+end;
+$$;
+
+-- RLS: blokujemy bezpośredni zapis z klienta (cała ekonomia idzie przez Edge Function / service_role)
+alter table public.players enable row level security;
+alter table public.ad_events enable row level security;
+alter table public.seasons enable row level security;
+alter table public.season_scores enable row level security;
+alter table public.payout_requests enable row level security;
+
+create policy "public_read_seasons" on public.seasons
+  for select using (true);
+
+create policy "public_read_leaderboard" on public.season_scores
+  for select using (true);
